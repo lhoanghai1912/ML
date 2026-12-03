@@ -17,6 +17,7 @@ class Perceptron:
     nếu y_i(wᵀx_i + b) <= 0 thì w += lr·y_i·x_i, b += lr·y_i.
     Dừng sớm khi một epoch không có lỗi.
     predict: sign (0 → +1).
+    fit phải trả về self (test gọi nối chuỗi, ví dụ Perceptron(...).fit(X, y).predict(X)).
     """
 
     def __init__(self, lr=1.0, n_epochs=100):
@@ -38,7 +39,9 @@ class LinearSVM:
         grad_w = lam·w − (y[active] @ X[active]) / n
         grad_b = −y[active].sum() / n
     Lưu self.loss_history.
+    Lưu trọng số vào self.w shape (d,) và bias vào self.b (float).
     decision_function(X) = Xw + b;  predict = sign (0 → +1).
+    fit phải trả về self (test gọi nối chuỗi, ví dụ LinearSVM(...).fit(X, y).predict(X)).
     """
 
     def __init__(self, lam=0.01, lr=0.1, n_iters=1000):
@@ -68,6 +71,7 @@ class KernelPerceptron:
     fit: tính trước K = rbf_kernel(X, X); lặp n_epochs, duyệt i:
          nếu y_i · Σ_j alpha_j y_j K[j, i] <= 0 thì alpha_i += 1.
     predict: sign(f(x)) (0 → +1).
+    fit phải trả về self (test gọi nối chuỗi, ví dụ KernelPerceptron(...).fit(X, y).predict(X)).
     """
 
     def __init__(self, gamma=1.0, n_epochs=20):
