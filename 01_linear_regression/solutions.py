@@ -45,10 +45,28 @@ def ridge_closed_form(X, y, alpha):
     Xb = add_bias(X)
     I = np.eye(Xb.shape[1])
     I[0, 0] = 0.0  # không phạt bias
-    return np.linalg.solve(Xb.T @ Xb + alpha * I, Xb.T @ y)
+    # lstsq thay solve: alpha = 0 với X̃ suy biến vẫn cho nghiệm (chuẩn nhỏ nhất)
+    w, *_ = np.linalg.lstsq(Xb.T @ Xb + alpha * I, Xb.T @ y, rcond=None)
+    return w
 
 
 def r2_score(y, y_pred):
     ss_res = np.sum((y - y_pred) ** 2)
     ss_tot = np.sum((y - np.mean(y)) ** 2)
     return 1.0 - ss_res / ss_tot
+
+
+def validation_curve(x, y, degrees, alpha=0.0, val_ratio=0.25, seed=0):
+    x = np.asarray(x, dtype=float).ravel()
+    y = np.asarray(y, dtype=float)
+    idx = np.random.default_rng(seed).permutation(len(x))
+    n_val = int(round(val_ratio * len(x)))
+    val, tr = idx[:n_val], idx[n_val:]
+    train_mse, val_mse = [], []
+    for p in degrees:
+        w = ridge_closed_form(polynomial_features(x[tr], p), y[tr], alpha)
+        pred_tr = add_bias(polynomial_features(x[tr], p)) @ w
+        pred_val = add_bias(polynomial_features(x[val], p)) @ w
+        train_mse.append(np.mean((y[tr] - pred_tr) ** 2))
+        val_mse.append(np.mean((y[val] - pred_val) ** 2))
+    return np.array(train_mse), np.array(val_mse)

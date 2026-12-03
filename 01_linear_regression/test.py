@@ -58,3 +58,40 @@ def test_r2(m):
     assert np.isclose(m.r2_score(y, y), 1.0)
     assert np.isclose(m.r2_score(y, np.full(3, y.mean())), 0.0)
     assert np.isclose(m.r2_score(y, np.array([2 + 1 / 6, 3 + 2 / 3, 5 + 1 / 6])), 1 - (1 / 6) / (14 / 3))
+
+
+def test_ridge_singular(m):
+    X = np.array([[1.0, 2.0], [2.0, 4.0], [3.0, 6.0]])  # cột 2 = 2 × cột 1 → X̃ᵀX̃ suy biến
+    y = np.array([1.0, 2.0, 3.0])
+    try:
+        w = m.ridge_closed_form(X, y, 0.0)
+    except np.linalg.LinAlgError:
+        raise AssertionError("alpha=0 với X suy biến: giải bằng np.linalg.lstsq thay vì solve")
+    assert w.shape == (3,) and np.all(np.isfinite(w)), "w phải hữu hạn, shape (3,)"
+    assert np.allclose(m.add_bias(X) @ w, y, atol=1e-8), "dữ liệu khớp hoàn hảo được → dự đoán phải bằng y"
+
+
+def _poly_data():
+    rng = np.random.default_rng(3)
+    x = rng.uniform(-1, 1, 32)
+    y = 2 * x - 4 * x ** 3 + rng.normal(scale=0.2, size=32)  # đa thức bậc 3 + nhiễu
+    return x, y
+
+
+def test_validation_curve(m):
+    x, y = _poly_data()
+    degrees = list(range(1, 13))
+    tr, va = m.validation_curve(x, y, degrees)
+    tr, va = np.asarray(tr, dtype=float), np.asarray(va, dtype=float)
+    assert tr.shape == (12,) and va.shape == (12,), "hai mảng shape (len(degrees),)"
+    assert np.all(tr >= 0) and np.all(va >= 0)
+    assert np.all(np.diff(tr) <= 1e-3 * tr[0]), "alpha=0: thêm bậc thì train MSE không được tăng"
+    best = int(np.argmin(va))
+    assert 0 < best < len(degrees) - 1, (
+        f"val MSE nhỏ nhất ở bậc {degrees[best]} — phải ở bậc vừa (bậc 1 underfit, bậc cao overfit)")
+    assert va[0] > 2 * va[best], "bậc 1 phải underfit rõ (val MSE lớn hơn nhiều so với bậc tốt nhất)"
+    assert va[-1] > 2 * va[best], "bậc cao nhất phải overfit rõ"
+    tr_big, va_big = m.validation_curve(x, y, degrees, alpha=1e8)
+    tr_big = np.asarray(tr_big, dtype=float)
+    assert np.ptp(tr_big) < 1e-3 * tr_big.mean(), "alpha rất lớn → mọi bậc đều gần dự đoán hằng số"
+    assert np.all(tr_big >= tr - 1e-12), "alpha lớn không thể cho train MSE nhỏ hơn alpha=0"
