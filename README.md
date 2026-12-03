@@ -1,10 +1,12 @@
 # Lộ trình luyện thuật toán Machine Learning
 
-Bộ tài liệu tự học: danh mục thuật toán ML, lộ trình luyện tập theo tuần, kiến thức lý thuyết cho từng thuật toán, và bài tập lập trình (tự cài đặt bằng NumPy) kèm bài giải và bộ test tự chấm.
+Bộ tài liệu tự học: danh mục thuật toán ML, lộ trình luyện tập theo tuần, kiến thức lý thuyết cho từng thuật toán, và bài tập lập trình (chủ yếu tự cài đặt bằng NumPy; `000_basics` và `00_foundations` có thêm bản R) kèm bài giải và bộ test tự chấm.
 
 ## Yêu cầu trước
 
-Bạn cần ở mức phổ thông (không cần sâu):
+**Chưa biết lập trình?** Bắt đầu ở module nhập môn [`000_basics`](000_basics/theory.md): dạy Python và R song song từ số 0, kèm bài tập tự chấm.
+
+Từ `00_foundations` trở đi, bạn cần ở mức phổ thông (không cần sâu):
 
 - **Python cơ bản**: biến, vòng lặp, hàm, lớp, list/dict, đọc được thông báo lỗi (traceback); biết tạo mảng NumPy, indexing, phép toán theo phần tử.
 - **Đại số tuyến tính**: vector, ma trận, nhân ma trận, chuyển vị, nghịch đảo.
@@ -15,6 +17,7 @@ Chưa chắc? Dành tuần 0 (tuỳ chọn, xem lộ trình) để học bù:
 
 | Nội dung | Tài liệu |
 |---|---|
+| Lập trình từ số 0 | [`000_basics`](000_basics/theory.md) |
 | Đại số tuyến tính | [3Blue1Brown — Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra) |
 | Giải tích | [3Blue1Brown — Essence of Calculus](https://www.3blue1brown.com/topics/calculus) |
 | Xác suất & thống kê | [Khan Academy — Statistics and probability](https://www.khanacademy.org/math/statistics-probability) |
@@ -22,20 +25,23 @@ Chưa chắc? Dành tuần 0 (tuỳ chọn, xem lộ trình) để học bù:
 
 ## Cách dùng
 
+Cần Python 3 (kiểm bằng `python3 --version`). Các lệnh dưới dành cho Python; lệnh cho R ở mục [Học song song Python và R](#học-song-song-python-và-r).
+
 ```bash
 cd ~/Documents/Study/ML
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt             # đủ cho module 00–10 (kèm pandas, matplotlib, jupyterlab)
+pip install -r requirements.txt             # đủ cho module 000–10 (kèm pandas, matplotlib, jupyterlab)
 pip install -r requirements-projects.txt    # thêm khi làm dự án ở 11_projects (imbalanced-learn, xgboost, lightgbm, shap, optuna, openpyxl, Pillow)
 
 python run.py                    # chấm toàn bộ bài làm của bạn (exercises.py)
+python run.py 000                # chỉ chấm module nhập môn 000_basics
 python run.py 03                 # chỉ chấm module 03_knn
 python run.py 00                 # chỉ chấm module 00_foundations
 python run.py 00b                # chỉ chấm module 00b_data_handling (không dính 00_foundations)
 python run.py 03 --solution      # chạy test trên bài giải mẫu (solutions.py)
 ```
 
-Các module `00_foundations`, `00b_data_handling`, `01_…` đến `10_…` đều có đủ 4 file dưới đây. `11_projects` chỉ có `README.md` (hướng dẫn dự án, không có test tự chấm).
+Các module `000_basics`, `00_foundations`, `00b_data_handling`, `01_…` đến `10_…` đều có đủ 4 file dưới đây. `11_projects` chỉ có `README.md` (hướng dẫn dự án, không có test tự chấm).
 
 | File | Nội dung |
 |---|---|
@@ -44,9 +50,55 @@ Các module `00_foundations`, `00b_data_handling`, `01_…` đến `10_…` đ�
 | `solutions.py` | Bài giải mẫu đầy đủ, có chú thích |
 | `test.py` | Test tự chấm; `run.py` hiển thị PASS / FAIL / TODO cho từng bài |
 
-Quy trình mỗi module: đọc `theory.md` → làm câu hỏi ôn tập trên giấy → code `exercises.py` → `python run.py <số>` đến khi PASS hết → so với `solutions.py` → dùng thử bản scikit-learn tương ứng (cuối mỗi `theory.md`).
+`000_basics` là module nhập môn nên `theory.md` của nó dạy khái niệm lập trình (Python và R đặt cạnh nhau). `000_basics` và `00_foundations` có thêm các file cho R:
 
-Nguyên tắc: chỉ mở `solutions.py` sau khi đã thử ít nhất 30 phút hoặc test đã PASS.
+| File | Nội dung |
+|---|---|
+| `theory_r.md` | Chỉ có ở `00_foundations`: phần R, cùng số mục với `theory.md` để mở hai file cạnh nhau |
+| `exercises.R` | Khung bài tập R — thay từng dòng `stop(errorCondition("TODO", ...))` bằng code của bạn |
+| `solutions.R` | Bài giải mẫu R |
+| `test.R` | Test tự chấm; `run.R` hiển thị PASS / FAIL / TODO cho từng bài |
+
+Quy trình mỗi module: đọc `theory.md` → làm câu hỏi ôn tập trên giấy → code `exercises.py` → `python run.py <số>` đến khi PASS hết → so với `solutions.py` → từ `00b_data_handling` trở đi, dùng thử bản scikit-learn tương ứng (cuối mỗi `theory.md`).
+
+Nguyên tắc: chỉ mở `solutions.py` (hay `solutions.R`) sau khi đã thử ít nhất 30 phút hoặc test đã PASS.
+
+## Học song song Python và R
+
+Ở những module đã có bản R, bộ bài tập R trùng với bộ bài Python (cùng tên hàm, cùng số thứ tự) và có bài giải, test riêng. Vài quy ước khác nhau theo ngôn ngữ (ví dụ R đếm từ 1); chú thích đề trong `exercises.R` ghi rõ.
+
+| Module | Bản R |
+|---|---|
+| `000_basics` | Có (Python và R chung một file `theory.md`) |
+| `00_foundations` | Có (`theory_r.md`, `exercises.R`, `solutions.R`, `test.R`) |
+| `00b_data_handling`, `01_…` đến `10_…` | Chưa có, hiện chỉ học bằng Python |
+
+**Cài R** (một lần). Trên macOS có Homebrew (máy khác: tải bộ cài ở [CRAN](https://cran.r-project.org)):
+
+```bash
+brew install --cask r-app    # cài R
+Rscript --version            # kiểm: in ra số phiên bản là được
+```
+
+Bản R chỉ dùng base R, không cần cài thêm gói.
+
+**Chấm bài** (đứng ở thư mục gốc của repo; cách dùng giống `run.py`):
+
+```bash
+Rscript run.R                 # chấm mọi module có bản R (exercises.R)
+Rscript run.R 000             # chỉ module nhập môn 000_basics
+Rscript run.R 00              # chỉ 00_foundations
+Rscript run.R 00 -v           # in thêm traceback khi FAIL
+Rscript run.R 00 --solution   # chạy test trên bài giải mẫu (solutions.R)
+```
+
+**Thứ tự đọc**:
+
+1. [`000_basics/theory.md`](000_basics/theory.md), rồi làm bài ở cả `exercises.py` và `exercises.R`.
+2. [`00_foundations/theory.md`](00_foundations/theory.md) mở cạnh [`00_foundations/theory_r.md`](00_foundations/theory_r.md), đọc cùng số mục: khái niệm và toán ở file đầu, cách viết R ở file sau.
+3. Với mỗi bài tập: làm ở một ngôn ngữ đến khi PASS, rồi viết bản kia.
+
+**Thời gian**: học cả hai ngôn ngữ tốn thêm giờ mỗi tuần. Con số 8–10 giờ/tuần của lộ trình bên dưới không tính phần R; hãy dự trù thêm và giãn lịch nếu cần.
 
 ---
 
@@ -153,7 +205,7 @@ Ký hiệu: ★ NN = có module NN trong bộ này (có bài code); "(lý thuy�
 
 | Tuần | Module | Mục tiêu đầu ra | Dự án / lab | Checklist |
 |---|---|---|---|---|
-| 0 (tuỳ chọn) | Ôn toán (3Blue1Brown, Khan Probability), Python/NumPy | Đọc được ký hiệu vector, ma trận, đạo hàm; viết được hàm NumPy cơ bản | – | [ ] |
+| 0 (tuỳ chọn) | `000_basics` (nhập môn lập trình); ôn toán (3Blue1Brown, Khan Probability), Python/NumPy | Viết được hàm dùng dãy và bảng tra; đọc được ký hiệu vector, ma trận, đạo hàm; viết được hàm NumPy cơ bản | – | [ ] |
 | 1 | `00_foundations` | Thành thạo NumPy vectorize, đạo hàm, gradient descent, xác suất cơ bản | – | [ ] |
 | 2 | `00b_data_handling` | Đọc và khám phá bảng bằng pandas, dựng `ColumnTransformer` + `Pipeline`, chia stratified, tránh data leakage | – | [ ] |
 | 3 | `01_linear_regression` (+ validation curve) | Cài OLS + GD + Ridge, hiểu bias–variance, overfit với đa thức, vẽ validation curve | P1 giá nhà, bản rút gọn | [ ] |
@@ -174,7 +226,7 @@ Ký hiệu: ★ NN = có module NN trong bộ này (có bài code); "(lý thuy�
 Ghi chú:
 
 - Tuần 6 và 9 là tuần dự án, không học module mới. Chi tiết từng dự án và lịch đầy đủ nằm ở [`11_projects/README.md`](11_projects/README.md).
-- Tuần 0 bỏ qua được nếu bạn đã quen NumPy và toán phổ thông (xem "Yêu cầu trước").
+- Tuần 0 bỏ qua được nếu bạn đã quen NumPy và toán phổ thông (xem "Yêu cầu trước"). Học thêm R mà chưa biết R thì vẫn làm `000_basics`. Người chưa từng lập trình có thể cần hơn một tuần cho tuần 0.
 - Tuần 16 chỉ cần làm một nhánh. Bạn chưa phải chọn ngay từ đầu: phần lõi (tuần 1–15) giống nhau cho cả ba.
 
 Gợi ý nhịp mỗi tuần:
