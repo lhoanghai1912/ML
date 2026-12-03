@@ -15,12 +15,25 @@ def test_standardize(m):
 
 
 def test_train_test_split(m):
-    X = np.arange(50).reshape(25, 2)
+    X = np.arange(50).reshape(25, 2)  # hàng i = [2i, 2i+1] → X[:, 0] // 2 = chỉ số hàng
     y = np.arange(25)
     Xtr, Xte, ytr, yte = m.train_test_split(X, y, test_size=0.2, seed=0)
-    assert len(Xte) == 5 and len(Xtr) == 20
-    assert np.all(Xtr[:, 0] // 2 == ytr), "X và y bị lệch nhau"
+    assert len(Xte) == 5 and len(yte) == 5 and len(Xtr) == 20 and len(ytr) == 20
+    assert np.all(Xtr[:, 0] // 2 == ytr), "X train và y train bị lệch nhau"
+    assert np.all(Xte[:, 0] // 2 == yte), "X test và y test bị lệch nhau"
     assert sorted(np.concatenate([ytr, yte]).tolist()) == list(range(25)), "mất/trùng mẫu"
+
+    # cùng seed → kết quả giống hệt
+    again = m.train_test_split(X, y, test_size=0.2, seed=0)
+    for a, b in zip((Xtr, Xte, ytr, yte), again):
+        assert np.array_equal(a, b), "cùng seed phải cho cùng một cách chia"
+
+    # có xáo trộn: tập test không phải 5 mẫu đầu hay 5 mẫu cuối
+    assert set(yte.tolist()) not in ({0, 1, 2, 3, 4}, {20, 21, 22, 23, 24}), \
+        "tập test là khối liên tiếp ở đầu/cuối → chưa xáo trộn"
+    # seed khác nhau → (với các seed này) phải có cách chia khác nhau
+    tests = {frozenset(m.train_test_split(X, y, test_size=0.2, seed=s)[3].tolist()) for s in range(5)}
+    assert len(tests) > 1, "đổi seed mà tập test không đổi → seed bị bỏ qua?"
 
 
 def test_one_hot(m):
