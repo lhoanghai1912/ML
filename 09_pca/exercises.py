@@ -18,6 +18,7 @@ class PCA:
     Quy ước dấu: đổi dấu mỗi component sao cho phần tử có trị tuyệt đối lớn nhất là dương.
     transform(X) = (X − mean) @ components_.T
     inverse_transform(Z) = Z @ components_ + mean
+    fit phải trả về self (test gọi nối chuỗi, ví dụ PCA(...).fit(X).transform(X)).
     """
 
     def __init__(self, n_components):
