@@ -13,6 +13,7 @@ class GaussianNB:
                          epsilon = var_smoothing * max variance của toàn bộ X (giống sklearn)
     joint_log_likelihood(X): (n, K) = log P(y=c) + Σ_j log N(x_j; μ_cj, σ²_cj)
     predict(X): nhãn có joint log-likelihood lớn nhất.
+    fit phải trả về self (test gọi nối chuỗi, ví dụ GaussianNB(...).fit(X, y).predict(X)).
     """
 
     def __init__(self, var_smoothing=1e-9):
@@ -36,6 +37,7 @@ class MultinomialNB:
         self.feature_log_prob_: (K, d) log θ_cj, θ_cj = (N_cj + α) / (N_c + α·d)
     joint_log_likelihood(X): (n, K) = log_prior + X @ feature_log_prob_.T
     predict(X)
+    fit phải trả về self (test gọi nối chuỗi, ví dụ MultinomialNB(...).fit(X, y).predict(X)).
     """
 
     def __init__(self, alpha=1.0):
