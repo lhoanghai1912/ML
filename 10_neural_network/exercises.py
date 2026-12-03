@@ -45,7 +45,9 @@ class MLP:
         self.rng = rng
 
     def forward(self, X):
-        """Bài 3. Trả về (P, cache). cache chứa những gì backward cần: X, A1 (trước ReLU), H (sau ReLU), P."""
+        """Bài 3. Trả về (P, cache). cache chứa những gì backward cần: X, A1 (trước ReLU), H (sau ReLU), P.
+        cache là dict (test đọc cache["A1"]).
+        """
         raise NotImplementedError
 
     def loss(self, X, y):
@@ -62,9 +64,31 @@ class MLP:
         """Bài 5. Mini-batch SGD. Mỗi epoch: xáo trộn bằng self.rng.permutation, duyệt batch,
         forward → backward → params[k] -= lr * grads[k].
         Lưu self.loss_history: loss trên toàn bộ X sau mỗi epoch.
+        fit phải trả về self (test gọi nối chuỗi, ví dụ MLP(...).fit(X, y).predict(X)).
         """
         raise NotImplementedError
 
     def predict(self, X):
         """Bài 5b. argmax xác suất."""
         raise NotImplementedError
+
+
+def sgd_momentum_step(w, grad, v, lr, beta=0.9):
+    """Bài 7. Một bước SGD + momentum:
+        v ← beta·v + grad
+        w ← w − lr·v
+    Trả về (w_mới, v_mới). Tạo mảng mới, KHÔNG sửa w, v tại chỗ (không dùng -=, +=).
+    """
+    raise NotImplementedError
+
+
+def adam_step(w, grad, m, v, t, lr=1e-3, beta1=0.9, beta2=0.999, eps=1e-8):
+    """Bài 8. Một bước Adam, t là số thứ tự bước (bước đầu t = 1):
+        m ← beta1·m + (1 − beta1)·grad
+        v ← beta2·v + (1 − beta2)·grad²
+        m̂ = m / (1 − beta1^t),  v̂ = v / (1 − beta2^t)      (bias correction)
+        w ← w − lr·m̂ / (√v̂ + eps)
+    Trả về (w_mới, m_mới, v_mới) — m, v trả về là bản CHƯA hiệu chỉnh.
+    Tạo mảng mới, KHÔNG sửa w, m, v tại chỗ.
+    """
+    raise NotImplementedError

@@ -76,3 +76,18 @@ class MLP:
 
     def predict(self, X):
         return self.forward(X)[0].argmax(axis=1)
+
+
+def sgd_momentum_step(w, grad, v, lr, beta=0.9):
+    v = beta * v + grad
+    w = w - lr * v
+    return w, v
+
+
+def adam_step(w, grad, m, v, t, lr=1e-3, beta1=0.9, beta2=0.999, eps=1e-8):
+    m = beta1 * m + (1 - beta1) * grad
+    v = beta2 * v + (1 - beta2) * grad ** 2
+    m_hat = m / (1 - beta1 ** t)  # bias correction: m, v khởi tạo 0 nên bị kéo về 0 ở các bước đầu
+    v_hat = v / (1 - beta2 ** t)
+    w = w - lr * m_hat / (np.sqrt(v_hat) + eps)
+    return w, m, v
