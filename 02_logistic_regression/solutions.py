@@ -66,3 +66,29 @@ def roc_auc(y_true, scores):
     greater = (pos[:, None] > neg[None, :]).sum()
     ties = (pos[:, None] == neg[None, :]).sum()
     return float((greater + 0.5 * ties) / (len(pos) * len(neg)))
+
+
+def pr_auc(y_true, scores):
+    y_true, scores = np.asarray(y_true), np.asarray(scores, dtype=float)
+    order = np.argsort(-scores, kind="mergesort")
+    s, y = scores[order], y_true[order]
+    tp = np.cumsum(y == 1)
+    fp = np.cumsum(y == 0)
+    # mỗi ngưỡng = một giá trị điểm phân biệt → lấy vị trí cuối của mỗi nhóm điểm bằng nhau
+    last = np.r_[np.flatnonzero(np.diff(s)), len(s) - 1]
+    tp, fp = tp[last], fp[last]
+    precision = tp / (tp + fp)
+    recall = tp / tp[-1]
+    return float(np.sum(np.diff(np.r_[0.0, recall]) * precision))
+
+
+def best_threshold_by_cost(y_true, scores, cost_fn, cost_fp):
+    y_true, scores = np.asarray(y_true), np.asarray(scores, dtype=float)
+    candidates = np.r_[np.unique(scores), scores.max() + 1.0]   # phần tử cuối: dự đoán toàn âm
+    pred = scores[None, :] >= candidates[:, None]                # (n_ngưỡng, n)
+    fn = np.sum(~pred & (y_true == 1), axis=1)
+    fp = np.sum(pred & (y_true == 0), axis=1)
+    costs = cost_fn * fn + cost_fp * fp
+    best = int(np.argmin(costs))
+    return float(candidates[best]), float(costs[best])
+
