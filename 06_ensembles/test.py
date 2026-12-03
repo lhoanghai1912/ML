@@ -65,3 +65,59 @@ def test_gradient_boosting(m):
     sk = GradientBoostingRegressor(n_estimators=150, learning_rate=0.1, max_depth=3, random_state=0).fit(Xtr, ytr)
     sk_mse = np.mean((sk.predict(Xte) - yte) ** 2)
     assert mse < 1.15 * sk_mse, f"MSE {mse:.3f} vs sklearn {sk_mse:.3f}"
+
+
+def test_random_forest_oob_noise(m):
+    # nhãn ngẫu nhiên: OOB đúng ≈ 0.5; nếu cây học cả mẫu OOB (quên bootstrap) → OOB ≈ 1
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(200, 4))
+    y = rng.integers(0, 2, 200)
+    rf = m.RandomForestClassifier(n_estimators=40, seed=0).fit(X, y)
+    assert rf.oob_score_ < 0.7, f"oob_score_ {rf.oob_score_:.3f} trên nhãn nhiễu phải ≈ 0.5 (cây có fit trên bootstrap?)"
+
+
+def test_random_forest_trees_differ(m):
+    from sklearn.datasets import load_breast_cancer
+    X, y = load_breast_cancer(return_X_y=True)
+    Xtr, Xte, ytr, _ = _split(X, y)
+    # max_features=None, cây nông: không bootstrap thì mọi cây trùng nhau (gốc, dự đoán)
+    rf = m.RandomForestClassifier(n_estimators=10, max_features=None, max_depth=2, seed=0).fit(Xtr, ytr)
+    roots = {(t.tree_.feature[0], t.tree_.threshold[0]) for t in rf.trees_}
+    preds = {tuple(t.predict(Xte)) for t in rf.trees_}
+    assert len(roots) > 1 and len(preds) > 1, "max_features=None mà mọi cây y hệt nhau → thiếu bootstrap"
+    # max_features='sqrt': đặc trưng ở gốc phải đa dạng (không phải lúc nào cũng là đặc trưng mạnh nhất)
+    rng = np.random.default_rng(0)
+    Xs = rng.normal(size=(300, 9))
+    ys = (Xs[:, 0] + 0.1 * rng.normal(size=300) > 0).astype(int)  # đặc trưng 0 áp đảo
+    rf = m.RandomForestClassifier(n_estimators=30, seed=0).fit(Xs, ys)
+    roots = [t.tree_.feature[0] for t in rf.trees_]
+    assert np.mean(np.array(roots) == 0) < 0.8, \
+        "max_features='sqrt' mà gốc hầu như luôn là đặc trưng 0 → chưa truyền max_features cho cây"
+    assert len(set(roots)) >= 3, f"đặc trưng gốc quá ít đa dạng: {sorted(set(roots))}"
+
+
+def test_random_forest_missing_class(m):
+    # 9 mẫu, 3 lớp × 3 mẫu: với 100 cây gần như chắc chắn có cây bootstrap thiếu một lớp
+    X = np.array([[0.0], [1.0], [2.0], [10.0], [11.0], [12.0], [20.0], [21.0], [22.0]])
+    y = np.repeat([0, 1, 2], 3)
+    rf = m.RandomForestClassifier(n_estimators=100, seed=0).fit(X, y)
+    P = rf.predict_proba(X)
+    assert P.shape == (9, 3), f"predict_proba shape {P.shape}, cần (9, 3)"
+    assert np.allclose(P.sum(1), 1)
+    assert any(len(t.classes_) < 3 for t in rf.trees_), "test cần ít nhất một cây thiếu lớp"
+    # cây mọc hết → lá thuần → xác suất rừng = tỉ lệ cây bỏ phiếu cho từng lớp (đúng nhãn lớp)
+    votes = np.mean([t.predict(X)[:, None] == np.arange(3) for t in rf.trees_], axis=0)
+    assert np.allclose(P, votes), "cột xác suất lệch lớp — quên ánh xạ theo tree.classes_?"
+    assert np.array_equal(rf.predict(X), y)
+    assert np.array_equal(rf.predict(np.array([[0.5], [11.5], [21.5]])), [0, 1, 2])
+
+
+def test_gradient_boosting_init(m):
+    from sklearn.datasets import make_friedman1
+    X, y = make_friedman1(n_samples=300, noise=0.5, random_state=0)
+    y = y + 1000.0  # dịch mạnh: khởi tạo F0 = 0 sẽ lệch hàng trăm đơn vị sau ít vòng
+    gb = m.GradientBoostingRegressor(n_estimators=3, learning_rate=0.1, max_depth=2).fit(X, y)
+    pred = gb.predict(X)
+    assert abs(pred.mean() - y.mean()) < 1.0, \
+        f"dự đoán TB {pred.mean():.1f} xa mean(y) {y.mean():.1f} — F0 phải là mean(y)"
+    assert np.mean((pred - y) ** 2) < np.var(y), "3 vòng boosting từ F0 = mean(y) phải tốt hơn hằng số"

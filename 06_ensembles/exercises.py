@@ -28,6 +28,7 @@ class RandomForestClassifier:
         xác suất vào đúng cột.
     predict_proba(X): trung bình predict_proba các cây (n, K).
     predict(X): argmax.
+    fit phải trả về self (test gọi nối chuỗi, ví dụ RandomForestClassifier(...).fit(X, y).predict(X)).
     """
 
     def __init__(self, n_estimators=100, max_features="sqrt", max_depth=None, seed=0):
@@ -54,6 +55,7 @@ class AdaBoostClassifier:
     α = 0.5·ln((1−ε)/ε); w ← w·exp(−α·y·h(x)); chuẩn hoá.
     Lưu self.stumps_, self.alphas_.
     decision_function(X) = Σ α_t h_t(x);  predict(X) = sign (0 → +1).
+    fit phải trả về self (test gọi nối chuỗi, ví dụ AdaBoostClassifier(...).fit(X, y).predict(X)).
     """
 
     def __init__(self, n_estimators=50):
@@ -76,6 +78,7 @@ class GradientBoostingRegressor:
     fit (X, r); F += lr · cây.predict(X). Lưu self.trees_.
     Lưu self.train_loss_ (list MSE trên train sau mỗi vòng).
     predict(X) = init_ + lr · Σ cây.predict(X).
+    fit phải trả về self (test gọi nối chuỗi, ví dụ GradientBoostingRegressor(...).fit(X, y).predict(X)).
     """
 
     def __init__(self, n_estimators=100, learning_rate=0.1, max_depth=3):
