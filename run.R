@@ -11,6 +11,8 @@
 #
 # Mỗi module cần hai file: bài làm (exercises.R hoặc solutions.R) và test.R.
 # test.R khai các hàm test_ten(m); m là environment chứa hàm của bài làm, test gọi m$ten_ham(...).
+# Trong test.R có sẵn biến data_dir: đường dẫn tuyệt đối tới thư mục data/ ở gốc repo
+# (đọc CSV bằng file.path(data_dir, "iris.csv"), đúng dù chạy run.R từ thư mục nào).
 # Bài chưa làm báo lỗi bằng stop(errorCondition("TODO", class = "not_implemented")) và được tính TODO.
 #
 # Toàn bộ code nằm trong local({ ... }) để không để lại biến nào trong global environment:
@@ -115,6 +117,7 @@ local({
         source_into(dir, target_name, m)
         current <- "test.R"
         t <- new.env(parent = m)
+        t$data_dir <- file.path(root, "data")  # root đã là đường dẫn tuyệt đối (normalizePath)
         source_into(dir, "test.R", t)
         nms <- test_names(test_file)
         list(m = m, t = t, names = nms)
