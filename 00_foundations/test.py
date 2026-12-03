@@ -54,7 +54,8 @@ def test_softmax(m):
 def test_numerical_gradient(m):
     f = lambda x: x[0] ** 2 + 3 * x[0] * x[1] + x[1] ** 2
     g = m.numerical_gradient(f, np.array([1.0, 2.0]))
-    assert np.allclose(g, [8.0, 7.0], atol=1e-6)
+    # rtol=0: ngưỡng tương đối mặc định đủ rộng cho sai phân tiến (sai ~1e-5) lọt qua
+    assert np.allclose(g, [8.0, 7.0], rtol=0, atol=1e-6), "gradient chưa đủ chính xác: dùng sai phân trung tâm"
 
 
 def test_gradient_descent(m):
