@@ -654,7 +654,7 @@ Chú thích trên mỗi hàm trong `exercises.R` nói đủ đầu vào, kiểu 
 | Bài 5 test thêm | | ca cột hằng số (svd chỉ giữ một giá trị kỳ dị, chạm bẫy `diag`), đòi nghiệm chuẩn nhỏ nhất; ca một đặc trưng; B4 |
 | Bài 7 trả về | `(train_mse, val_mse)` | `list(train_mse = , val_mse = )` |
 | Bài 7 xáo trộn | `np.random.default_rng(seed).permutation(n)` | `set.seed(seed); idx <- sample(n)`; chia ra tập **khác** bản Python dù cùng seed |
-| Bài 7 test | gọi với `seed = 0`, chỉ kiểm tính chất đường cong | kiểm tính chất với `seed = 3`, **và** so MSE với cách chia đúng của đề (bắt được bài quên xáo trộn, bỏ seed, `val_ratio` hay `alpha`) |
+| Bài 7 test | kiểm tính chất đường cong với `seed = 0`, và so MSE với cách chia đúng của đề (bắt được bài quên xáo trộn, bỏ seed hay `val_ratio`; `alpha` chỉ thử 0 và một giá trị rất lớn) | kiểm tính chất với `seed = 3`, và so MSE với cách chia đúng của đề (bắt được bài quên xáo trộn, bỏ seed, `val_ratio` hay `alpha`; có thử `alpha = 0.5`) |
 | Test bài 3 thêm | | `predict` trên X khác cỡ tập train và một hàng; 5 bước với `lr = 0.01` so với vòng lặp tham chiếu |
 | Dữ liệu test | sinh bằng `default_rng` trong `test.py` | cùng dữ liệu đó, đọc từ `data/ref/01_*.csv` |
 

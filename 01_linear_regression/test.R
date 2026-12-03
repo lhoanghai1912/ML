@@ -291,7 +291,7 @@ test_validation_curve <- function(m) {
   assert_true(diff(range(tr_big)) < 1e-3 * mean(tr_big), "alpha rất lớn → mọi bậc đều gần dự đoán hằng số")
   assert_true(all(tr_big >= tr - 1e-12), "alpha lớn không thể cho train MSE nhỏ hơn alpha=0")
 
-  # Đúng cách chia của đề (test bản Python không kiểm được bài quên xáo trộn; bản R kiểm).
+  # Đúng cách chia của đề: bắt bài quên xáo trộn (test bản Python cũng kiểm, theo cách chia của NumPy).
   hint <- paste("phải chia đúng như đề: set.seed(seed); idx <- sample(n); n_val <- round(val_ratio * n);",
                 "n_val chỉ số ĐẦU của idx là val, còn lại là train")
   got <- m$validation_curve(x, y, c(1, 3, 5))           # mặc định alpha = 0, val_ratio = 0.25, seed = 0

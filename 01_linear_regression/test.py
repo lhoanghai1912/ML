@@ -78,6 +78,19 @@ def _poly_data():
     return x, y
 
 
+def _validation_reference(x, y, degrees, val_ratio, seed):
+    """MSE tham chiếu (alpha = 0) trên đúng cách chia của đề, fit bằng np.polyfit."""
+    idx = np.random.default_rng(seed).permutation(len(x))
+    n_val = int(round(val_ratio * len(x)))
+    val, train = idx[:n_val], idx[n_val:]
+    train_mse, val_mse = [], []
+    for p in degrees:
+        coef = np.polyfit(x[train], y[train], p)
+        train_mse.append(np.mean((y[train] - np.polyval(coef, x[train])) ** 2))
+        val_mse.append(np.mean((y[val] - np.polyval(coef, x[val])) ** 2))
+    return train_mse, val_mse
+
+
 def test_validation_curve(m):
     x, y = _poly_data()
     degrees = list(range(1, 13))
@@ -95,3 +108,16 @@ def test_validation_curve(m):
     tr_big = np.asarray(tr_big, dtype=float)
     assert np.ptp(tr_big) < 1e-3 * tr_big.mean(), "alpha rất lớn → mọi bậc đều gần dự đoán hằng số"
     assert np.all(tr_big >= tr - 1e-12), "alpha lớn không thể cho train MSE nhỏ hơn alpha=0"
+
+    # Đúng cách chia của đề: các tính chất ở trên không bắt được bài quên xáo trộn
+    hint = ("phải chia đúng như đề: idx = np.random.default_rng(seed).permutation(n); "
+            "n_val = int(round(val_ratio * n)); val = idx[:n_val]; train = idx[n_val:]")
+    got_tr, got_va = m.validation_curve(x, y, [1, 2, 3])  # mặc định alpha = 0, val_ratio = 0.25, seed = 0
+    ref_tr, ref_va = _validation_reference(x, y, [1, 2, 3], val_ratio=0.25, seed=0)
+    assert np.allclose(got_tr, ref_tr) and np.allclose(got_va, ref_va), (
+        f"với tham số mặc định, MSE khác giá trị tham chiếu: {hint}")
+    # val_ratio * n = 0.3 * 32 = 9.6 → round cho n_val = 10, chỉ dùng int() thì còn 9
+    got_tr, got_va = m.validation_curve(x, y, [1, 2, 3], val_ratio=0.3, seed=7)
+    ref_tr, ref_va = _validation_reference(x, y, [1, 2, 3], val_ratio=0.3, seed=7)
+    assert np.allclose(got_tr, ref_tr) and np.allclose(got_va, ref_va), (
+        f"với val_ratio = 0.3, seed = 7, MSE khác giá trị tham chiếu (có dùng đủ val_ratio, seed?); {hint}")
