@@ -1,6 +1,6 @@
 # Lộ trình luyện thuật toán Machine Learning
 
-Bộ tài liệu tự học: danh mục thuật toán ML, lộ trình luyện tập theo tuần, kiến thức lý thuyết cho từng thuật toán, và bài tập lập trình (chủ yếu tự cài đặt bằng NumPy; `000_basics` và `00_foundations` có thêm bản R) kèm bài giải và bộ test tự chấm.
+Bộ tài liệu tự học: danh mục thuật toán ML, lộ trình luyện tập theo tuần, kiến thức lý thuyết cho từng thuật toán, và bài tập lập trình (chủ yếu tự cài đặt bằng NumPy; `000_basics`, `00_foundations`, `00b_data_handling`, `01_linear_regression` và `02_logistic_regression` có thêm bản R) kèm bài giải và bộ test tự chấm.
 
 ## Yêu cầu trước
 
@@ -50,14 +50,16 @@ Các module `000_basics`, `00_foundations`, `00b_data_handling`, `01_…` đến
 | `solutions.py` | Bài giải mẫu đầy đủ, có chú thích |
 | `test.py` | Test tự chấm; `run.py` hiển thị PASS / FAIL / TODO cho từng bài |
 
-`000_basics` là module nhập môn nên `theory.md` của nó dạy khái niệm lập trình (Python và R đặt cạnh nhau). `000_basics` và `00_foundations` có thêm các file cho R:
+`000_basics` là module nhập môn nên `theory.md` của nó dạy khái niệm lập trình (Python và R đặt cạnh nhau). `000_basics`, `00_foundations`, `00b_data_handling`, `01_linear_regression` và `02_logistic_regression` có thêm các file cho R (`03_…` đến `10_…` chưa có):
 
 | File | Nội dung |
 |---|---|
-| `theory_r.md` | Chỉ có ở `00_foundations`: phần R, cùng số mục với `theory.md` để mở hai file cạnh nhau |
+| `theory_r.md` | Có ở `00_foundations`, `00b_data_handling`, `01_linear_regression`, `02_logistic_regression`: phần R, cùng số mục với `theory.md` để mở hai file cạnh nhau |
 | `exercises.R` | Khung bài tập R — thay từng dòng `stop(errorCondition("TODO", ...))` bằng code của bạn |
 | `solutions.R` | Bài giải mẫu R |
 | `test.R` | Test tự chấm; `run.R` hiển thị PASS / FAIL / TODO cho từng bài |
+
+Thư mục [`data/`](data/README.md) chứa dữ liệu cho bản R: các bộ dữ liệu của scikit-learn xuất sẵn ra CSV và giá trị tham chiếu trong `data/ref/`. Test R tự đọc, bạn không cần làm gì thêm; bài tập Python không dùng thư mục này.
 
 Quy trình mỗi module: đọc `theory.md` → làm câu hỏi ôn tập trên giấy → code `exercises.py` → `python run.py <số>` đến khi PASS hết → so với `solutions.py` → từ `00b_data_handling` trở đi, dùng thử bản scikit-learn tương ứng (cuối mỗi `theory.md`).
 
@@ -71,7 +73,10 @@ Nguyên tắc: chỉ mở `solutions.py` (hay `solutions.R`) sau khi đã thử 
 |---|---|
 | `000_basics` | Có (Python và R chung một file `theory.md`) |
 | `00_foundations` | Có (`theory_r.md`, `exercises.R`, `solutions.R`, `test.R`) |
-| `00b_data_handling`, `01_…` đến `10_…` | Chưa có, hiện chỉ học bằng Python |
+| `00b_data_handling` | Có (`theory_r.md`, `exercises.R`, `solutions.R`, `test.R`) |
+| `01_linear_regression` | Có (`theory_r.md`, `exercises.R`, `solutions.R`, `test.R`) |
+| `02_logistic_regression` | Có (`theory_r.md`, `exercises.R`, `solutions.R`, `test.R`) |
+| `03_…` đến `10_…` | Chưa có, hiện chỉ học bằng Python |
 
 **Cài R** (một lần). Trên macOS có Homebrew (máy khác: tải bộ cài ở [CRAN](https://cran.r-project.org)):
 
@@ -88,6 +93,9 @@ Bản R chỉ dùng base R, không cần cài thêm gói.
 Rscript run.R                 # chấm mọi module có bản R (exercises.R)
 Rscript run.R 000             # chỉ module nhập môn 000_basics
 Rscript run.R 00              # chỉ 00_foundations
+Rscript run.R 00b             # chỉ 00b_data_handling (không dính 00_foundations)
+Rscript run.R 01              # chỉ 01_linear_regression
+Rscript run.R 02              # chỉ 02_logistic_regression
 Rscript run.R 00 -v           # in thêm traceback khi FAIL
 Rscript run.R 00 --solution   # chạy test trên bài giải mẫu (solutions.R)
 ```
@@ -95,8 +103,14 @@ Rscript run.R 00 --solution   # chạy test trên bài giải mẫu (solutions.R
 **Thứ tự đọc**:
 
 1. [`000_basics/theory.md`](000_basics/theory.md), rồi làm bài ở cả `exercises.py` và `exercises.R`.
-2. [`00_foundations/theory.md`](00_foundations/theory.md) mở cạnh [`00_foundations/theory_r.md`](00_foundations/theory_r.md), đọc cùng số mục: khái niệm và toán ở file đầu, cách viết R ở file sau.
+2. Lần lượt bốn module dưới đây. Ở mỗi module, mở `theory.md` cạnh `theory_r.md`, đọc cùng số mục: khái niệm và toán ở file đầu, cách viết R ở file sau.
+   - `00_foundations`: [`theory.md`](00_foundations/theory.md) và [`theory_r.md`](00_foundations/theory_r.md)
+   - `00b_data_handling`: [`theory.md`](00b_data_handling/theory.md) và [`theory_r.md`](00b_data_handling/theory_r.md)
+   - `01_linear_regression`: [`theory.md`](01_linear_regression/theory.md) và [`theory_r.md`](01_linear_regression/theory_r.md)
+   - `02_logistic_regression`: [`theory.md`](02_logistic_regression/theory.md) và [`theory_r.md`](02_logistic_regression/theory_r.md)
 3. Với mỗi bài tập: làm ở một ngôn ngữ đến khi PASS, rồi viết bản kia.
+
+Từ `03_knn` đến `10_neural_network` chưa có bản R: học tiếp bằng Python.
 
 **Thời gian**: học cả hai ngôn ngữ tốn thêm giờ mỗi tuần. Con số 8–10 giờ/tuần của lộ trình bên dưới không tính phần R; hãy dự trù thêm và giãn lịch nếu cần.
 
