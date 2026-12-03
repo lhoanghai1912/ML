@@ -17,6 +17,7 @@ class KNNClassifier:
     - predict(X): với mỗi điểm, lấy k láng giềng gần nhất (np.argsort hoặc np.argpartition),
       bỏ phiếu đa số. Hoà phiếu → chọn nhãn có giá trị nhỏ nhất (np.bincount + argmax làm sẵn điều này).
     Giả định nhãn là số nguyên không âm.
+    fit phải trả về self (test gọi nối chuỗi, ví dụ KNNClassifier(...).fit(X, y).predict(X)).
     """
 
     def __init__(self, k=5):
@@ -30,7 +31,10 @@ class KNNClassifier:
 
 
 class KNNRegressor:
-    """Bài 3. KNN hồi quy: dự đoán = trung bình y của k láng giềng gần nhất."""
+    """Bài 3. KNN hồi quy: dự đoán = trung bình y của k láng giềng gần nhất.
+
+    fit phải trả về self (test gọi nối chuỗi, ví dụ KNNRegressor(...).fit(X, y).predict(X)).
+    """
 
     def __init__(self, k=5):
         self.k = k
