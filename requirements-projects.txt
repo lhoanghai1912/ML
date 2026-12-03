@@ -1,0 +1,8 @@
+# Cài: pip install -r requirements.txt -r requirements-projects.txt
+imbalanced-learn>=0.10
+xgboost>=1.7
+lightgbm>=3.3
+shap>=0.41
+optuna>=3.0
+openpyxl>=3.0   # P5: pd.read_excel cho UCI Online Retail
+Pillow>=9.0     # P7: sklearn.datasets.load_sample_image

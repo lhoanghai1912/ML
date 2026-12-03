@@ -2,7 +2,8 @@
 
 Cách dùng:
     python run.py                 # chấm mọi module, dùng exercises.py
-    python run.py 01 03           # chỉ chấm module bắt đầu bằng 01 và 03
+    python run.py 01 03           # chỉ chấm module 01 và 03 (khớp mã module: "00" chỉ là 00_foundations)
+    python run.py 00b             # chỉ chấm 00b_data_handling
     python run.py 05 --solution   # chạy test trên solutions.py
     python run.py 05 -v           # in traceback đầy đủ khi FAIL
 """
@@ -34,9 +35,16 @@ def run_module(folder, use_solution, verbose):
 
     print(f"\n== {folder.name} ({target.name}) ==")
     sys.path.insert(0, str(folder))
+    current = target
     try:
         m = load(target, f"{folder.name}_{target.stem}")
+        current = test_file
         t = load(test_file, f"{folder.name}_test")
+    except Exception as exc:  # noqa: BLE001 - lỗi import/cú pháp của một module không được dừng cả bộ chấm
+        print(f"  ERROR {current.name}: {type(exc).__name__}: {exc}")
+        if verbose:
+            traceback.print_exc()
+        return 0, 1, 0
     finally:
         sys.path.pop(0)
 
@@ -59,6 +67,11 @@ def run_module(folder, use_solution, verbose):
     return passed, failed, todo
 
 
+def matches(folder_name, p):
+    """Khớp theo mã module, không theo tiền tố chuỗi thô: "00" chỉ khớp 00_foundations (không khớp 00b_...)."""
+    return folder_name == p or folder_name.startswith(p + "_") or (p.endswith("_") and folder_name.startswith(p))
+
+
 def main():
     args = sys.argv[1:]
     use_solution = "--solution" in args
@@ -67,7 +80,7 @@ def main():
 
     folders = sorted(p for p in ROOT.iterdir() if p.is_dir() and p.name[:2].isdigit())
     if prefixes:
-        folders = [f for f in folders if any(f.name.startswith(p) for p in prefixes)]
+        folders = [f for f in folders if any(matches(f.name, p) for p in prefixes)]
 
     total = [0, 0, 0]
     for folder in folders:
