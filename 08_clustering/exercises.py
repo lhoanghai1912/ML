@@ -20,6 +20,7 @@ class KMeans:
     Cụm rỗng → giữ nguyên tâm cũ. Giữ kết quả có inertia nhỏ nhất.
     Thuộc tính: cluster_centers_ (k, d), labels_ (n,), inertia_ (float).
     predict(X): nhãn tâm gần nhất.
+    fit phải trả về self (test gọi nối chuỗi, ví dụ KMeans(...).fit(X).predict(X)).
     """
 
     def __init__(self, n_clusters=3, n_init=5, max_iter=300, seed=0):
@@ -52,6 +53,7 @@ class DBSCAN:
     Core: số láng giềng >= min_samples.
     Duyệt i theo thứ tự 0..n-1; gặp core chưa gán nhãn → tạo cụm mới, BFS (dùng hàng đợi):
     gán nhãn mọi láng giềng chưa có cụm; chỉ mở rộng tiếp từ các điểm core.
+    fit phải trả về self (test gọi nối chuỗi, ví dụ DBSCAN(...).fit(X).labels_).
     """
 
     def __init__(self, eps=0.5, min_samples=5):
@@ -74,6 +76,7 @@ class GaussianMixture:
     Dừng khi cải thiện < tol.
     predict_proba(X): (n, k) responsibilities;  predict(X): argmax.
     Gợi ý log N: dùng np.linalg.slogdet và np.linalg.solve.
+    fit phải trả về self (test gọi nối chuỗi, ví dụ GaussianMixture(...).fit(X).predict(X)).
     """
 
     def __init__(self, n_components=2, max_iter=200, tol=1e-6, reg=1e-6, seed=0):

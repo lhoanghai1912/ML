@@ -70,3 +70,47 @@ def test_gmm(m):
     assert np.allclose(gmm.predict_proba(X).sum(1), 1)
     assert adjusted_rand_score(y, gmm.predict(X)) > 0.9
     assert np.allclose(sorted(gmm.weights_), [1 / 3, 2 / 3], atol=0.05)
+
+
+def test_kmeanspp_d2(m):
+    # X = {0, 1, 10}, k = 2. Xác suất hai tâm là {0, 1}: ∝ D² → ≈ 0.007; ∝ D → ≈ 0.064
+    X = np.array([[0.0], [1.0], [10.0]])
+    near = 0
+    trials = 3000
+    for s in range(trials):
+        C = m.kmeans_plus_plus_init(X, 2, np.random.default_rng(s))
+        near += set(C.ravel().tolist()) == {0.0, 1.0}
+    frac = near / trials
+    assert frac < 0.025, f"tần suất chọn hai điểm gần nhau {frac:.3f} — xác suất phải ∝ D², không phải D"
+
+
+def test_kmeans_n_init(m):
+    from sklearn.datasets import make_blobs
+    # 8 cụm tách rời: một lần K-Means++ khá hay kẹt cực tiểu địa phương (inertia gấp 2–3 lần)
+    X, _ = make_blobs(n_samples=300, centers=8, cluster_std=0.5, random_state=0, center_box=(-10, 10))
+    best = min(m.KMeans(n_clusters=8, n_init=1, seed=s).fit(X).inertia_ for s in range(30))
+    for seed in range(4):
+        km = m.KMeans(n_clusters=8, n_init=20, seed=seed).fit(X)
+        assert km.inertia_ <= best * 1.001, \
+            f"seed={seed}: n_init=20 cho inertia {km.inertia_:.1f} > tốt nhất {best:.1f} — có chạy đủ n_init lần?"
+
+
+def test_silhouette_singleton(m):
+    from sklearn.metrics import silhouette_score
+    X = np.array([[0.0], [1.0], [2.0], [10.0], [11.0], [20.0]])
+    labels = np.array([0, 0, 0, 1, 1, 2])  # cụm 2 chỉ có 1 phần tử → s = 0
+    got = m.silhouette_score(X, labels)
+    assert np.isclose(got, silhouette_score(X, labels)), f"{got:.4f} vs sklearn {silhouette_score(X, labels):.4f}"
+
+
+def test_gmm_full_covariance(m):
+    rng = np.random.default_rng(0)
+    A = rng.multivariate_normal([0, 0], [[4, 3.5], [3.5, 4]], 300)
+    B = rng.multivariate_normal([4, -3], [[0.3, 0], [0, 0.3]], 150)
+    gmm = m.GaussianMixture(n_components=2, seed=1).fit(np.vstack([A, B]))
+    j = int(np.argmax(gmm.weights_))  # thành phần lớn ↔ cụm elip A
+    cov = gmm.covariances_[j]
+    assert cov.shape == (2, 2)
+    assert abs(cov[0, 1] - 3.5) < 0.5 and abs(cov[1, 0] - 3.5) < 0.5, \
+        f"hiệp phương sai ngoài đường chéo {cov[0, 1]:.2f}, cần ≈ 3.5 (ma trận đầy đủ, không chỉ đường chéo)"
+    assert np.allclose(cov, np.cov(A.T, bias=True), atol=0.5)
